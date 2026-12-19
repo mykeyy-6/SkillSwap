@@ -13,6 +13,7 @@ class ServiceModel {
     required this.deliveryDays,
     required this.rating,
     required this.imageUrl,
+    this.providerYear = 'Year 3',
   });
 
   final String id;
@@ -26,6 +27,7 @@ class ServiceModel {
   final int deliveryDays;
   final double rating;
   final String imageUrl;
+  final String providerYear;
 
   factory ServiceModel.fromDocument(
     DocumentSnapshot<Map<String, dynamic>> doc,
@@ -41,8 +43,26 @@ class ServiceModel {
       providerName: data['providerName'] as String? ?? 'Student',
       specialization: data['specialization'] as String? ?? 'Computer Science',
       deliveryDays: (data['deliveryDays'] as num?)?.toInt() ?? 1,
-      rating: (data['rating'] as num?)?.toDouble() ?? 0,
+      rating: (data['rating'] as num?)?.toDouble() ?? 5.0,
       imageUrl: data['imageUrl'] as String? ?? '',
+      providerYear: data['providerYear'] as String? ?? 'Year 3',
     );
+  }
+
+  Map<String, dynamic> toMap({String? overrideProviderId}) {
+    return {
+      'title': title,
+      'description': description,
+      'category': category,
+      'price': price,
+      'providerId': overrideProviderId ?? providerId,
+      'providerName': providerName,
+      'specialization': specialization,
+      'providerYear': providerYear,
+      'deliveryDays': deliveryDays,
+      'rating': rating,
+      'imageUrl': imageUrl,
+      'createdAt': Timestamp.now(),
+    };
   }
 }

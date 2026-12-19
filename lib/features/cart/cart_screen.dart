@@ -1,21 +1,34 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:skillswap/core/data/sample_services.dart';
 import 'package:skillswap/core/models/cart_item_model.dart';
+import 'package:skillswap/core/theme/app_theme.dart';
 import 'package:skillswap/features/cart/checkout_screen.dart';
+import 'package:skillswap/features/services/services_screen.dart';
 
 class CartScreen extends StatelessWidget {
-  const CartScreen({super.key});
+  const CartScreen({
+    super.key,
+    this.embedded = false,
+    this.onExploreSkills,
+  });
+
+  final bool embedded;
+  final VoidCallback? onExploreSkills;
 
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
-      return const Scaffold(body: Center(child: Text('Please sign in')));
+      return const Scaffold(body: Center(child: Text('Please sign in to view your cart')));
     }
     final cart = FirebaseFirestore.instance.collection('Users').doc(uid).collection('Cart');
     return Scaffold(
-      appBar: AppBar(title: const Text('My Cart')),
+      appBar: AppBar(
+        automaticallyImplyLeading: !embedded,
+        title: const Text('My Cart'),
+      ),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: cart.snapshots(),
         builder: (context, snapshot) {
@@ -23,12 +36,59 @@ class CartScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return const Center(child: Text('Unable to load cart.'));
+            return const Center(child: Text('Unable to load cart right now.'));
           }
           final docs = snapshot.data?.docs ?? [];
           if (docs.isEmpty) {
-            return const Center(child: Text('Your cart is empty'));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 84,
+                      height: 84,
+                      decoration: BoxDecoration(
+                        color: AppTheme.primary.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.shopping_cart_outlined,
+                        size: 42,
+                        color: AppTheme.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'Your cart is empty',
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Browse peer CS skills, tutoring sessions, and project helpers to get started.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppTheme.mutedSlate, fontSize: 14),
+                    ),
+                    const SizedBox(height: 22),
+                    SizedBox(
+                      width: 210,
+                      child: ElevatedButton.icon(
+                        onPressed: onExploreSkills ??
+                            () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const ServicesScreen()),
+                                ),
+                        icon: const Icon(Icons.explore_rounded),
+                        label: const Text('Explore Skills'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
           }
+
           final items = docs.map(CartItemModel.fromDocument).toList();
           double subtotal = 0;
           for (final item in items) {
@@ -36,51 +96,132 @@ class CartScreen extends StatelessWidget {
           }
           const fee = 1.50;
           final total = subtotal + fee;
+
           return Column(
             children: [
               Expanded(
-                child: ListView.builder(
+                child: ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: items.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final doc = docs[index];
                     final item = items[index];
+                    final style = SampleServices.styleFor(item.category);
                     return Card(
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Row(
                           children: [
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: style.tint,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(style.icon, color: style.color, size: 24),
+                            ),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(item.title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 16)),
-                                  Text(item.providerName, style: Theme.of(context).textTheme.bodySmall),
+                                  Text(
+                                    item.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppTheme.deepSlate,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    item.providerName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppTheme.mutedSlate,
+                                    ),
+                                  ),
                                   const SizedBox(height: 6),
-                                  Text('\$${item.price.toStringAsFixed(2)}', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold)),
+                                  Text(
+                                    '\$${item.price.toStringAsFixed(2)} each',
+                                    style: const TextStyle(
+                                      color: Color(0xFF059669),
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
-                            IconButton(
-                              icon: const Icon(Icons.remove),
-                              onPressed: () async {
-                                final newQuantity = item.quantity - 1;
-                                if (newQuantity <= 0) {
-                                  await doc.reference.delete();
-                                } else {
-                                  await doc.reference.update({'quantity': newQuantity});
-                                }
-                              },
-                            ),
-                            Text('${item.quantity}'),
-                            IconButton(
-                              icon: const Icon(Icons.add),
-                              onPressed: () => doc.reference.update({'quantity': item.quantity + 1}),
-                            ),
-                            IconButton(
-                              tooltip: 'Remove',
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () => doc.reference.delete(),
+                            const SizedBox(width: 8),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                IconButton(
+                                  tooltip: 'Remove item',
+                                  visualDensity: VisualDensity.compact,
+                                  icon: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    size: 20,
+                                    color: AppTheme.mutedSlate,
+                                  ),
+                                  onPressed: () => doc.reference.delete(),
+                                ),
+                                const SizedBox(height: 4),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.scaffoldBackground,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: AppTheme.border),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      InkWell(
+                                        onTap: () async {
+                                          final next = item.quantity - 1;
+                                          if (next <= 0) {
+                                            await doc.reference.delete();
+                                          } else {
+                                            await doc.reference.update({'quantity': next});
+                                          }
+                                        },
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: const Padding(
+                                          padding: EdgeInsets.all(6),
+                                          child: Icon(Icons.remove_rounded, size: 16),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                                        child: Text(
+                                          '${item.quantity}',
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ),
+                                      InkWell(
+                                        onTap: () => doc.reference.update({
+                                          'quantity': item.quantity + 1,
+                                        }),
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: const Padding(
+                                          padding: EdgeInsets.all(6),
+                                          child: Icon(Icons.add_rounded, size: 16),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -90,21 +231,26 @@ class CartScreen extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                decoration: const BoxDecoration(
+                  color: AppTheme.cardSurface,
+                  border: Border(top: BorderSide(color: AppTheme.border)),
                 ),
-                child: Column(
-                  children: [
-                    _summaryRow(context, 'Subtotal', subtotal),
-                    _summaryRow(context, 'Student Platform Fee', fee),
-                    const Divider(),
-                    _summaryRow(context, 'Total', total, bold: true),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
+                child: SafeArea(
+                  top: false,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _summaryRow(context, 'Subtotal', subtotal),
+                      const SizedBox(height: 4),
+                      _summaryRow(context, 'Platform Fee', fee),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Divider(height: 1),
+                      ),
+                      _summaryRow(context, 'Total', total, bold: true),
+                      const SizedBox(height: 14),
+                      ElevatedButton(
                         onPressed: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -118,8 +264,8 @@ class CartScreen extends StatelessWidget {
                         ),
                         child: const Text('Proceed to Checkout'),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -129,16 +275,32 @@ class CartScreen extends StatelessWidget {
     );
   }
 
-  Widget _summaryRow(BuildContext context, String label, double amount, {bool bold = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: bold ? Theme.of(context).textTheme.titleLarge : null),
-          Text('\$${amount.toStringAsFixed(2)}', style: bold ? Theme.of(context).textTheme.titleLarge : null),
-        ],
-      ),
+  Widget _summaryRow(
+    BuildContext context,
+    String label,
+    double amount, {
+    bool bold = false,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: bold ? 17 : 14,
+            fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+            color: bold ? AppTheme.deepSlate : AppTheme.mutedSlate,
+          ),
+        ),
+        Text(
+          '\$${amount.toStringAsFixed(2)}',
+          style: TextStyle(
+            fontSize: bold ? 19 : 14,
+            fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+            color: bold ? AppTheme.deepSlate : AppTheme.deepSlate,
+          ),
+        ),
+      ],
     );
   }
 }
