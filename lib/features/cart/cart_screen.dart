@@ -7,26 +7,32 @@ import 'package:skillswap/core/theme/app_theme.dart';
 import 'package:skillswap/features/cart/checkout_screen.dart';
 import 'package:skillswap/features/services/services_screen.dart';
 
-class CartScreen extends StatelessWidget {
-  const CartScreen({
-    super.key,
-    this.embedded = false,
-    this.onExploreSkills,
-  });
+class CartScreen extends StatefulWidget {
+  const CartScreen({super.key, this.embedded = false, this.onExploreSkills});
 
   final bool embedded;
   final VoidCallback? onExploreSkills;
 
   @override
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
-      return const Scaffold(body: Center(child: Text('Please sign in to view your cart')));
+      return const Scaffold(
+        body: Center(child: Text('Please sign in to view your cart')),
+      );
     }
-    final cart = FirebaseFirestore.instance.collection('Users').doc(uid).collection('Cart');
+    final cart = FirebaseFirestore.instance
+        .collection('Users')
+        .doc(uid)
+        .collection('Cart');
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: !embedded,
+        automaticallyImplyLeading: !widget.embedded,
         title: const Text('My Cart'),
       ),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -68,17 +74,23 @@ class CartScreen extends StatelessWidget {
                     const Text(
                       'Browse peer CS skills, tutoring sessions, and project helpers to get started.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppTheme.mutedSlate, fontSize: 14),
+                      style: TextStyle(
+                        color: AppTheme.mutedSlate,
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 22),
                     SizedBox(
                       width: 210,
                       child: ElevatedButton.icon(
-                        onPressed: onExploreSkills ??
+                        onPressed:
+                            widget.onExploreSkills ??
                             () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => const ServicesScreen()),
-                                ),
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ServicesScreen(),
+                              ),
+                            ),
                         icon: const Icon(Icons.explore_rounded),
                         label: const Text('Explore Skills'),
                       ),
@@ -120,7 +132,11 @@ class CartScreen extends StatelessWidget {
                                 color: style.tint,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: Icon(style.icon, color: style.color, size: 24),
+                              child: Icon(
+                                style.icon,
+                                color: style.color,
+                                size: 24,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -171,7 +187,10 @@ class CartScreen extends StatelessWidget {
                                     size: 20,
                                     color: AppTheme.mutedSlate,
                                   ),
-                                  onPressed: () => doc.reference.delete(),
+                                  onPressed: () async {
+                                    setState(() {});
+                                    await doc.reference.delete();
+                                  },
                                 ),
                                 const SizedBox(height: 4),
                                 Container(
@@ -187,19 +206,28 @@ class CartScreen extends StatelessWidget {
                                         onTap: () async {
                                           final next = item.quantity - 1;
                                           if (next <= 0) {
+                                            setState(() {});
                                             await doc.reference.delete();
                                           } else {
-                                            await doc.reference.update({'quantity': next});
+                                            setState(() {});
+                                            await doc.reference.update({
+                                              'quantity': next,
+                                            });
                                           }
                                         },
                                         borderRadius: BorderRadius.circular(8),
                                         child: const Padding(
                                           padding: EdgeInsets.all(6),
-                                          child: Icon(Icons.remove_rounded, size: 16),
+                                          child: Icon(
+                                            Icons.remove_rounded,
+                                            size: 16,
+                                          ),
                                         ),
                                       ),
                                       Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                        ),
                                         child: Text(
                                           '${item.quantity}',
                                           style: const TextStyle(
@@ -209,13 +237,19 @@ class CartScreen extends StatelessWidget {
                                         ),
                                       ),
                                       InkWell(
-                                        onTap: () => doc.reference.update({
-                                          'quantity': item.quantity + 1,
-                                        }),
+                                        onTap: () async {
+                                          setState(() {});
+                                          await doc.reference.update({
+                                            'quantity': item.quantity + 1,
+                                          });
+                                        },
                                         borderRadius: BorderRadius.circular(8),
                                         child: const Padding(
                                           padding: EdgeInsets.all(6),
-                                          child: Icon(Icons.add_rounded, size: 16),
+                                          child: Icon(
+                                            Icons.add_rounded,
+                                            size: 16,
+                                          ),
                                         ),
                                       ),
                                     ],

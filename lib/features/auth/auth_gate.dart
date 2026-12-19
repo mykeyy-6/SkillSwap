@@ -1,7 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:skillswap/features/auth/login_screen.dart';
-import 'package:skillswap/features/auth/verify_email_screen.dart';
 import 'package:skillswap/features/home/home_screen.dart';
 
 class AuthGate extends StatelessWidget {
@@ -19,7 +18,6 @@ class AuthGate extends StatelessWidget {
         }
         final user = snapshot.data;
         if (user == null) return const LoginScreen();
-        if (!user.emailVerified) return const VerifyEmailScreen();
         return const HomeScreen();
       },
     );

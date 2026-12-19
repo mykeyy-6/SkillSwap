@@ -45,6 +45,12 @@ class _LoginScreenState extends State<LoginScreen> {
         case 'invalid-email':
           message = 'Please enter a valid email address.';
           break;
+        case 'weak-password':
+          message = 'The password is too weak. Use at least 6 characters.';
+          break;
+        case 'email-already-in-use':
+          message = 'An account already exists for this email.';
+          break;
         default:
           message = error.message ?? 'Unable to sign in.';
       }
@@ -143,7 +149,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: 4),
                             Text(
                               'Sign in with your student account to continue',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 14),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(fontSize: 14),
                             ),
                             const SizedBox(height: 24),
                             TextFormField(
@@ -158,7 +165,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               validator: (value) {
                                 final email = value?.trim() ?? '';
                                 if (email.isEmpty) return 'Email is required';
-                                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+                                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                    .hasMatch(email)) {
                                   return 'Enter a valid email address';
                                 }
                                 return null;
@@ -169,19 +177,25 @@ class _LoginScreenState extends State<LoginScreen> {
                               controller: _passwordController,
                               obscureText: !_isPasswordVisible,
                               textInputAction: TextInputAction.done,
-                              onFieldSubmitted: (_) => _loading ? null : _login(),
+                              onFieldSubmitted: (_) =>
+                                  _loading ? null : _login(),
                               decoration: InputDecoration(
                                 labelText: 'Password',
-                                prefixIcon: const Icon(Icons.lock_outline_rounded),
+                                prefixIcon: const Icon(
+                                  Icons.lock_outline_rounded,
+                                ),
                                 suffixIcon: IconButton(
-                                  tooltip: _isPasswordVisible ? 'Hide password' : 'Show password',
+                                  tooltip: _isPasswordVisible
+                                      ? 'Hide password'
+                                      : 'Show password',
                                   icon: Icon(
                                     _isPasswordVisible
                                         ? Icons.visibility_off_outlined
                                         : Icons.visibility_outlined,
                                   ),
                                   onPressed: () => setState(
-                                    () => _isPasswordVisible = !_isPasswordVisible,
+                                    () => _isPasswordVisible =
+                                        !_isPasswordVisible,
                                   ),
                                 ),
                               ),
@@ -209,20 +223,24 @@ class _LoginScreenState extends State<LoginScreen> {
                               children: [
                                 Text(
                                   'New to SkillSwap?',
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 14),
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(fontSize: 14),
                                 ),
                                 TextButton(
                                   onPressed: _loading
                                       ? null
                                       : () => Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) => const RegisterScreen(),
-                                            ),
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                const RegisterScreen(),
                                           ),
+                                        ),
                                   child: const Text(
                                     'Create an account',
-                                    style: TextStyle(fontWeight: FontWeight.w700),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],

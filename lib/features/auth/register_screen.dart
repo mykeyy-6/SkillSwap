@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:skillswap/core/theme/app_theme.dart';
-import 'package:skillswap/features/auth/verify_email_screen.dart';
+import 'package:skillswap/features/home/home_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -46,10 +46,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
-      final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      );
+      final credential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
       final user = credential.user!;
       final trimmedName = _nameController.text.trim();
       await user.updateDisplayName(trimmedName);
@@ -61,16 +62,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
         'universityYear': _universityYear,
         'createdAt': Timestamp.now(),
       }, SetOptions(merge: true));
-      await user.sendEmailVerification();
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const VerifyEmailScreen()),
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
         (_) => false,
       );
     } on FirebaseAuthException catch (error) {
       final message = switch (error.code) {
-        'weak-password' => 'The password is too weak. Use at least 6 characters.',
+        'weak-password' =>
+          'The password is too weak. Use at least 6 characters.',
         'email-already-in-use' => 'An account already exists for this email.',
         'invalid-email' => 'Please enter a valid email address.',
         _ => error.message ?? 'Unable to create account.',
@@ -102,7 +103,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 children: [
                   IconButton(
                     onPressed: _loading ? null : () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Container(
@@ -114,7 +118,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.swap_horiz_rounded, color: Colors.white, size: 24),
+                    child: const Icon(
+                      Icons.swap_horiz_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
@@ -132,7 +140,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         Text(
                           'Swap CS Skills. Ship Faster.',
-                          style: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                          style: TextStyle(
+                            color: Color(0xFF94A3B8),
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),
@@ -164,7 +175,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             const SizedBox(height: 4),
                             Text(
                               'Connect with verified CS peers on campus',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 14),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(fontSize: 14),
                             ),
                             const SizedBox(height: 20),
                             TextFormField(
@@ -176,7 +188,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 prefixIcon: Icon(Icons.person_outline_rounded),
                               ),
                               validator: (value) =>
-                                  (value?.trim().isEmpty ?? true) ? 'Full name is required' : null,
+                                  (value?.trim().isEmpty ?? true)
+                                  ? 'Full name is required'
+                                  : null,
                             ),
                             const SizedBox(height: 14),
                             TextFormField(
@@ -191,7 +205,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               validator: (value) {
                                 final email = value?.trim() ?? '';
                                 if (email.isEmpty) return 'Email is required';
-                                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+                                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                    .hasMatch(email)) {
                                   return 'Enter a valid email address';
                                 }
                                 return null;
@@ -205,10 +220,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 prefixIcon: Icon(Icons.computer_rounded),
                               ),
                               items: _specializations
-                                  .map((value) => DropdownMenuItem(value: value, child: Text(value)))
+                                  .map(
+                                    (value) => DropdownMenuItem(
+                                      value: value,
+                                      child: Text(value),
+                                    ),
+                                  )
                                   .toList(),
-                              onChanged: (value) =>
-                                  setState(() => _specialization = value ?? _specialization),
+                              onChanged: (value) => setState(
+                                () =>
+                                    _specialization = value ?? _specialization,
+                              ),
                             ),
                             const SizedBox(height: 14),
                             DropdownButtonFormField<String>(
@@ -218,10 +240,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 prefixIcon: Icon(Icons.school_outlined),
                               ),
                               items: _years
-                                  .map((value) => DropdownMenuItem(value: value, child: Text(value)))
+                                  .map(
+                                    (value) => DropdownMenuItem(
+                                      value: value,
+                                      child: Text(value),
+                                    ),
+                                  )
                                   .toList(),
-                              onChanged: (value) =>
-                                  setState(() => _universityYear = value ?? _universityYear),
+                              onChanged: (value) => setState(
+                                () =>
+                                    _universityYear = value ?? _universityYear,
+                              ),
                             ),
                             const SizedBox(height: 14),
                             TextFormField(
@@ -230,15 +259,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
                                 labelText: 'Password',
-                                prefixIcon: const Icon(Icons.lock_outline_rounded),
+                                prefixIcon: const Icon(
+                                  Icons.lock_outline_rounded,
+                                ),
                                 suffixIcon: IconButton(
                                   icon: Icon(
                                     _showPassword
                                         ? Icons.visibility_off_outlined
                                         : Icons.visibility_outlined,
                                   ),
-                                  onPressed: () =>
-                                      setState(() => _showPassword = !_showPassword),
+                                  onPressed: () => setState(
+                                    () => _showPassword = !_showPassword,
+                                  ),
                                 ),
                               ),
                               validator: (value) => (value?.length ?? 0) < 6
@@ -252,18 +284,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               textInputAction: TextInputAction.done,
                               decoration: InputDecoration(
                                 labelText: 'Confirm Password',
-                                prefixIcon: const Icon(Icons.lock_outline_rounded),
+                                prefixIcon: const Icon(
+                                  Icons.lock_outline_rounded,
+                                ),
                                 suffixIcon: IconButton(
                                   icon: Icon(
                                     _showConfirm
                                         ? Icons.visibility_off_outlined
                                         : Icons.visibility_outlined,
                                   ),
-                                  onPressed: () =>
-                                      setState(() => _showConfirm = !_showConfirm),
+                                  onPressed: () => setState(
+                                    () => _showConfirm = !_showConfirm,
+                                  ),
                                 ),
                               ),
-                              validator: (value) => value != _passwordController.text
+                              validator: (value) =>
+                                  value != _passwordController.text
                                   ? 'Passwords do not match'
                                   : null,
                             ),

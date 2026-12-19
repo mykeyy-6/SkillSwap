@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:skillswap/core/data/sample_services.dart';
 import 'package:skillswap/core/models/service_model.dart';
 import 'package:skillswap/core/theme/app_theme.dart';
 import 'package:skillswap/features/services/widgets/service_card.dart';
@@ -32,7 +32,11 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
   bool _saving = false;
 
   static const _categories = ['Programming', 'Tutoring', 'Projects', 'Design'];
-  static const _complexities = ['Quick Task', 'Standard Session', 'Full Project'];
+  static const _complexities = [
+    'Quick Task',
+    'Standard Session',
+    'Full Project',
+  ];
 
   @override
   void dispose() {
@@ -47,7 +51,9 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a service title first so AI can tailor it')),
+        const SnackBar(
+          content: Text('Enter a service title first so AI can tailor it'),
+        ),
       );
       return;
     }
@@ -73,18 +79,22 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
     final price = basePrice + categoryAdjustment;
 
     final categoryDeliverables = switch (_category) {
-      'Tutoring' => '- Live 1-on-1 interactive explanation tailored to "$title"\n'
-          '- Step-by-step practice problems and exam tips\n'
-          '- Summary notes & cheat-sheet PDF after the session',
-      'Projects' => '- Clean, modular architecture and well-commented code for "$title"\n'
-          '- Setup README, environment instructions, and test verification\n'
-          '- 15-minute handoff walkthrough so you can present confidently',
-      'Design' => '- High-fidelity Figma screens & clickable prototype for "$title"\n'
-          '- Consistent typography, color tokens, and auto-layout\n'
-          '- Developer-ready exported assets and handoff link',
-      _ => '- Root-cause debugging and clean implementation for "$title"\n'
-          '- Edge-case verification and complexity/code-quality notes\n'
-          '- One revision and clear walkthrough of every change',
+      'Tutoring' =>
+        '- Live 1-on-1 interactive explanation tailored to "$title"\n'
+            '- Step-by-step practice problems and exam tips\n'
+            '- Summary notes & cheat-sheet PDF after the session',
+      'Projects' =>
+        '- Clean, modular architecture and well-commented code for "$title"\n'
+            '- Setup README, environment instructions, and test verification\n'
+            '- 15-minute handoff walkthrough so you can present confidently',
+      'Design' =>
+        '- High-fidelity Figma screens & clickable prototype for "$title"\n'
+            '- Consistent typography, color tokens, and auto-layout\n'
+            '- Developer-ready exported assets and handoff link',
+      _ =>
+        '- Root-cause debugging and clean implementation for "$title"\n'
+            '- Edge-case verification and complexity/code-quality notes\n'
+            '- One revision and clear walkthrough of every change',
     };
 
     final description =
@@ -102,7 +112,9 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
       _generating = false;
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('AI generated description, price & delivery time!')),
+      const SnackBar(
+        content: Text('AI generated description, price & delivery time!'),
+      ),
     );
   }
 
@@ -112,7 +124,10 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
     if (user == null) return;
     setState(() => _saving = true);
     try {
-      final profile = await FirebaseFirestore.instance.collection('Users').doc(user.uid).get();
+      final profile = await FirebaseFirestore.instance
+          .collection('Users')
+          .doc(user.uid)
+          .get();
       final profileData = profile.data();
       await FirebaseFirestore.instance.collection('Services').add({
         'title': _titleController.text.trim(),
@@ -120,8 +135,12 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
         'category': _category,
         'price': double.parse(_priceController.text),
         'providerId': user.uid,
-        'providerName': profileData?['name'] as String? ?? user.displayName ?? 'SkillSwap Student',
-        'specialization': profileData?['specialization'] as String? ?? 'Computer Science',
+        'providerName':
+            profileData?['name'] as String? ??
+            user.displayName ??
+            'SkillSwap Student',
+        'specialization':
+            profileData?['specialization'] as String? ?? 'Computer Science',
         'providerYear': profileData?['universityYear'] as String? ?? 'Year 3',
         'deliveryDays': int.parse(_deliveryController.text),
         'rating': 5.0,
@@ -144,7 +163,9 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
     } on FirebaseException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message ?? 'Unable to publish service.')),
+          SnackBar(
+            content: Text(error.message ?? 'Unable to publish service.'),
+          ),
         );
       }
     } finally {
@@ -154,7 +175,9 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final userName = FirebaseAuth.instance.currentUser?.displayName ?? 'You';
+    final userName = Firebase.apps.isEmpty
+        ? 'You'
+        : FirebaseAuth.instance.currentUser?.displayName ?? 'You';
     final previewPrice = double.tryParse(_priceController.text) ?? 20.0;
     final previewDays = int.tryParse(_deliveryController.text) ?? 2;
     final previewTitle = _titleController.text.trim().isEmpty
@@ -199,14 +222,20 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppTheme.primary.withValues(alpha: 0.25)),
+                  border: Border.all(
+                    color: AppTheme.primary.withValues(alpha: 0.25),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.auto_awesome, color: AppTheme.primary, size: 20),
+                        Icon(
+                          Icons.auto_awesome,
+                          color: AppTheme.primary,
+                          size: 20,
+                        ),
                         SizedBox(width: 8),
                         Text(
                           'AI Listing Assistant',
@@ -221,7 +250,10 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                     const SizedBox(height: 6),
                     const Text(
                       'Enter your skill title, category & complexity — AI will write deliverables and suggest a student-friendly price.',
-                      style: TextStyle(fontSize: 13, color: AppTheme.mutedSlate),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.mutedSlate,
+                      ),
                     ),
                     const SizedBox(height: 14),
                     TextFormField(
@@ -231,8 +263,9 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                         labelText: 'Service Title',
                         hintText: 'e.g. Fix Python & Data Structures Bugs',
                       ),
-                      validator: (value) =>
-                          (value?.trim().isEmpty ?? true) ? 'Title is required' : null,
+                      validator: (value) => (value?.trim().isEmpty ?? true)
+                          ? 'Title is required'
+                          : null,
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -241,11 +274,19 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                           child: DropdownButtonFormField<String>(
                             initialValue: _category,
                             isExpanded: true,
-                            decoration: const InputDecoration(labelText: 'Category'),
+                            decoration: const InputDecoration(
+                              labelText: 'Category',
+                            ),
                             items: _categories
-                                .map((value) => DropdownMenuItem(value: value, child: Text(value)))
+                                .map(
+                                  (value) => DropdownMenuItem(
+                                    value: value,
+                                    child: Text(value),
+                                  ),
+                                )
                                 .toList(),
-                            onChanged: (value) => setState(() => _category = value ?? _category),
+                            onChanged: (value) =>
+                                setState(() => _category = value ?? _category),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -253,12 +294,20 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                           child: DropdownButtonFormField<String>(
                             initialValue: _complexity,
                             isExpanded: true,
-                            decoration: const InputDecoration(labelText: 'Complexity'),
+                            decoration: const InputDecoration(
+                              labelText: 'Complexity',
+                            ),
                             items: _complexities
-                                .map((value) => DropdownMenuItem(value: value, child: Text(value)))
+                                .map(
+                                  (value) => DropdownMenuItem(
+                                    value: value,
+                                    child: Text(value),
+                                  ),
+                                )
                                 .toList(),
-                            onChanged: (value) =>
-                                setState(() => _complexity = value ?? _complexity),
+                            onChanged: (value) => setState(
+                              () => _complexity = value ?? _complexity,
+                            ),
                           ),
                         ),
                       ],
@@ -305,8 +354,9 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                   labelText: 'Service Description & Deliverables',
                   alignLabelWithHint: true,
                 ),
-                validator: (value) =>
-                    (value?.trim().isEmpty ?? true) ? 'Description is required' : null,
+                validator: (value) => (value?.trim().isEmpty ?? true)
+                    ? 'Description is required'
+                    : null,
               ),
               const SizedBox(height: 12),
               Row(
@@ -315,14 +365,18 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                     child: TextFormField(
                       controller: _priceController,
                       onChanged: (_) => setState(() {}),
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: const InputDecoration(
                         labelText: 'Price (USD)',
                         prefixText: '\$ ',
                       ),
                       validator: (value) {
                         final price = double.tryParse(value ?? '');
-                        return price == null || price <= 0 ? 'Enter a valid price' : null;
+                        return price == null || price <= 0
+                            ? 'Enter a valid price'
+                            : null;
                       },
                     ),
                   ),
@@ -345,7 +399,10 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                 ],
               ),
               const SizedBox(height: 20),
-              Text('Live Card Preview', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                'Live Card Preview',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const SizedBox(height: 10),
               Center(
                 child: SizedBox(
@@ -365,7 +422,10 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                     ? const SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
                     : const Text('Publish Service'),
               ),

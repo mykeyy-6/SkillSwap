@@ -46,6 +46,24 @@ class AppTheme {
         ),
       ),
       textTheme: const TextTheme(
+        displayLarge: TextStyle(
+          fontSize: 57,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.8,
+          color: deepSlate,
+        ),
+        displayMedium: TextStyle(
+          fontSize: 45,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.6,
+          color: deepSlate,
+        ),
+        displaySmall: TextStyle(
+          fontSize: 36,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
+          color: deepSlate,
+        ),
         headlineLarge: TextStyle(
           fontSize: 32,
           fontWeight: FontWeight.w800,
@@ -70,20 +88,38 @@ class AppTheme {
           letterSpacing: -0.2,
           color: deepSlate,
         ),
-        bodyMedium: TextStyle(
-          fontSize: 15,
+        titleSmall: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.1,
           color: deepSlate,
-          height: 1.45,
         ),
-        bodySmall: TextStyle(
+        bodyLarge: TextStyle(fontSize: 16, color: deepSlate, height: 1.45),
+        bodyMedium: TextStyle(fontSize: 15, color: deepSlate, height: 1.45),
+        bodySmall: TextStyle(fontSize: 12, color: mutedSlate),
+        labelLarge: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          color: deepSlate,
+        ),
+        labelMedium: TextStyle(
           fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: deepSlate,
+        ),
+        labelSmall: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
           color: mutedSlate,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: cardSurface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 15,
+        ),
         hintStyle: const TextStyle(color: mutedSlate, fontSize: 14),
         labelStyle: const TextStyle(color: mutedSlate, fontSize: 14),
         border: OutlineInputBorder(
@@ -134,10 +170,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       snackBarTheme: SnackBarThemeData(

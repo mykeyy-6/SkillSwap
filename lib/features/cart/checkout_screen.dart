@@ -58,19 +58,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     setState(() => _placing = true);
     try {
       final orderItems = widget.items.map((item) => item.toOrderMap()).toList();
-      final orderRef = await FirebaseFirestore.instance.collection('Orders').add({
-        'buyerId': user.uid,
-        'buyerEmail': user.email ?? '',
-        'items': orderItems,
-        'subtotal': widget.subtotal,
-        'serviceFee': widget.serviceFee,
-        'total': widget.total,
-        'paymentMethod': _paymentMethod,
-        'notes': _notesController.text.trim(),
-        'status': 'Confirmed',
-        'createdAt': Timestamp.now(),
-      });
-      final cart = FirebaseFirestore.instance.collection('Users').doc(user.uid).collection('Cart');
+      final orderRef = await FirebaseFirestore.instance
+          .collection('Orders')
+          .add({
+            'buyerId': user.uid,
+            'buyerEmail': user.email ?? '',
+            'items': orderItems,
+            'subtotal': widget.subtotal,
+            'serviceFee': widget.serviceFee,
+            'total': widget.total,
+            'paymentMethod': _paymentMethod,
+            'notes': _notesController.text.trim(),
+            'status': 'Confirmed',
+            'createdAt': Timestamp.now(),
+          });
+      final cart = FirebaseFirestore.instance
+          .collection('Users')
+          .doc(user.uid)
+          .collection('Cart');
       final snapshot = await cart.get();
       for (final doc in snapshot.docs) {
         await doc.reference.delete();
@@ -83,7 +88,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             orderId: orderRef.id,
             total: widget.total,
             paymentMethod: _paymentMethod,
-            itemCount: widget.items.fold<int>(0, (sum, item) => sum + item.quantity),
+            itemCount: widget.items.fold<int>(
+              0,
+              (total, item) => total + item.quantity,
+            ),
           ),
         ),
       );
@@ -107,7 +115,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Order Summary', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Order Summary',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 10),
             Card(
               child: Padding(
@@ -153,7 +164,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Platform Fee', style: TextStyle(color: AppTheme.mutedSlate)),
+                        const Text(
+                          'Platform Fee',
+                          style: TextStyle(color: AppTheme.mutedSlate),
+                        ),
                         Text('\$${widget.serviceFee.toStringAsFixed(2)}'),
                       ],
                     ),
@@ -184,7 +198,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            Text('Task Notes / Repo Link', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Task Notes / Repo Link',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             TextFormField(
               controller: _notesController,
@@ -194,7 +211,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            Text('Payment Method', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Payment Method',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 10),
             for (final option in _paymentOptions) ...[
               Padding(
@@ -211,7 +231,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           : AppTheme.cardSurface,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: _paymentMethod == option.title ? AppTheme.primary : AppTheme.border,
+                        color: _paymentMethod == option.title
+                            ? AppTheme.primary
+                            : AppTheme.border,
                         width: _paymentMethod == option.title ? 1.8 : 1,
                       ),
                     ),
@@ -277,7 +299,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ? const SizedBox(
                       height: 20,
                       width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Text('Confirm & Place Order'),
             ),
